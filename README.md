@@ -12,7 +12,7 @@ project.
 For more detailed documentation see
 https://noaa-emc.github.io/NCEPLIBS-bacio/.
 
-To submit bug reports, feature requests, or other code-related issues including installation and usage questions, please create a [GitHub issue](https://github.com/NOAA-EMC/NCEPLIBS-bacio/issues). For general NCEPLIBS inquiries, contact [Ed Hartnett](mailto:edward.hartnett@noaa.gov) (secondary point of contact [Alex Richert](mailto:alexander.richert@noaa.gov)).
+To submit bug reports, feature requests, or other code-related issues including installation and usage questions, please create a [GitHub issue](https://github.com/NOAA-EMC/NCEPLIBS-bacio/issues). For general NCEPLIBS inquiries, contact [Hang Lei](mailto:hang.lei@noaa.gov) or [Alex Richert](mailto:alexander.richert@noaa.gov). For issues and pull requests in other repositories (e.g., ufs-weather-model) requiring NCEPLIBS team attention, please tag '@NOAA-EMC/nceplibs'.
 
 ### Users
 
@@ -30,7 +30,7 @@ The NCEPLIBS-bacio library is used by:
 Robert Grumbine, Mark Iredell, Jun Wang, Dexin Zhang, other NCEP/EMC
 Developers
 
-Code Manager: [Hang Lei](mailto:hang.lei@noaa.gov), [Ed Hartnett](mailto:edward.hartnett@noaa.gov)
+Code Manager: [Hang Lei](mailto:hang.lei@noaa.gov)
 
 ### Installing
 
