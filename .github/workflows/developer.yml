@@ -1,7 +1,7 @@
 # This is a GitHub actions workflow for the NCEPLIBS-bacio project.
 #
 # This workflow dows a developer build, with address santizer, test
-# coverage, and documentation build.
+# coverage.
 #
 # Ed Hartnett 1/19/23
 name: developer
@@ -34,7 +34,6 @@ jobs:
     - name: install-dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install doxygen
         python3 -m pip install gcovr
 
     - name: checkout
@@ -47,7 +46,7 @@ jobs:
         cd bacio
         mkdir build 
         cd build
-        cmake -DENABLE_DOCS=ON -DCMAKE_Fortran_FLAGS="-g -fprofile-abs-path -fprofile-arcs -ftest-coverage -O0 -fsanitize=address -Wall -Werror" -DCMAKE_C_FLAGS="-g -fprofile-abs-path -fprofile-arcs -ftest-coverage -O0 -fsanitize=address -Wall -Werror" -DCMAKE_BUILD_TYPE=Debug -DBUILD_SHARED_LIBS=ON ..
+        cmake -DCMAKE_Fortran_FLAGS="-g -fprofile-abs-path -fprofile-arcs -ftest-coverage -O0 -fsanitize=address -Wall -Werror" -DCMAKE_C_FLAGS="-g -fprofile-abs-path -fprofile-arcs -ftest-coverage -O0 -fsanitize=address -Wall -Werror" -DCMAKE_BUILD_TYPE=Debug -DBUILD_SHARED_LIBS=ON ..
         make -j2 VERBOSE=1
 
     - name: test
@@ -64,9 +63,3 @@ jobs:
         path: |
           bacio/build/*.html
           bacio/build/*.css
-        
-    - uses: actions/upload-artifact@v4
-      with:
-        name: docs
-        path: |
-          bacio/build/docs/html
