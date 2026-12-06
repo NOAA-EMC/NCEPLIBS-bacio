@@ -12,6 +12,9 @@ project(bacio VERSION ${pVersion} LANGUAGES C Fortran)
 if(CMAKE_C_COMPILER_ID STREQUAL "NVHPC" OR CMAKE_Fortran_COMPILER_ID STREQUAL "NVHPC")
   message(WARNING "NVHPC compiler support is experimental and is not officially supported.")
 endif()
+if(CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_Fortran_COMPILER_ID STREQUAL "Flang")
+  message(WARNING "Clang/Flang compiler support is experimental and is not officially supported.")
+endif()
 
 # Load GNU standard install paths.
 include(GNUInstallDirs)
@@ -56,8 +59,11 @@ elseif(CMAKE_Fortran_COMPILER_ID MATCHES "^(GNU)$")
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "^(NVHPC)$")
   set(CMAKE_Fortran_FLAGS "-g ${CMAKE_Fortran_FLAGS}")
   set(CMAKE_Fortran_FLAGS_DEBUG "-O0")
+elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "Flang")
+  set(CMAKE_Fortran_FLAGS "-g ${CMAKE_Fortran_FLAGS}")
+  set(CMAKE_Fortran_FLAGS_DEBUG "-O0")
 else()
-  message(WARNING "Fortran compiler ${CMAKE_C_COMPILER_ID} not officially supported")
+  message(WARNING "Fortran compiler ${CMAKE_Fortran_COMPILER_ID} not officially supported")
 endif()
 
 # GNU Fortran starts complaining about argument mismatch in
