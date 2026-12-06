@@ -34,7 +34,7 @@ jobs:
     - name: install-dependencies
       run: |
         sudo apt-get update
-        python3 -m pip install gcovr
+        sudo apt-get install -y gcovr
 
     - name: checkout
       uses: actions/checkout@v4
@@ -53,8 +53,17 @@ jobs:
       run: |
         set -e
         cd $GITHUB_WORKSPACE/bacio/build
-        ctest --output-on-failure --rerun-failed --verbose
+        ctest --output-on-failure --no-tests=error --verbose
         gcovr --root .. -v  --html-details --exclude ../tests --exclude CMakeFiles --print-summary -o test-coverage.html &> /dev/null
+        cd ..
+        gcovr --root . --xml-pretty --exclude tests --exclude build/CMakeFiles -o coverage.xml build
+
+    - name: Save coverage report
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: coverage-report
+        path: bacio/coverage.xml
+        if-no-files-found: error
 
     - name: upload-test-coverage
       uses: actions/upload-artifact@v4
@@ -63,3 +72,10 @@ jobs:
         path: |
           bacio/build/*.html
           bacio/build/*.css
+
+  validate-coverage:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: developer
+    uses: NOAA-EMC/ci-validate-pr/.github/workflows/validate-coverage.yaml@develop
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
