@@ -83,6 +83,5 @@ endif()
 
 # Does the user want to generate documentation?
 if(ENABLE_DOCS)
-  find_package(Doxygen REQUIRED)
   add_subdirectory(docs)  
 endif()
