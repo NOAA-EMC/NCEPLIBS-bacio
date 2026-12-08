@@ -9,6 +9,10 @@ function(c_test name)
   add_dependencies(${name} bacio)
   target_include_directories(${name} PRIVATE ${CMAKE_SOURCE_DIR}/src)
   target_link_libraries(${name} PRIVATE bacio)
+  if(CMAKE_Fortran_COMPILER_ID STREQUAL "Flang" AND UNIX AND NOT APPLE)
+    # These C-only tests do not need CMake's implicit Flang runtime libraries.
+    target_link_options(${name} PRIVATE "LINKER:--as-needed")
+  endif()
   add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
@@ -31,12 +35,8 @@ add_executable(test_bafrio_errors test_bafrio_errors.F90)
 target_link_libraries(test_bafrio_errors bacio)
 add_test(test_bafrio_errors test_bafrio_errors)
 
-add_executable(test_char0_handling test_char0_handling.c)
-target_include_directories(test_char0_handling PRIVATE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(test_char0_handling PRIVATE bacio)
-add_test(test_char0_handling test_char0_handling)
-
 # Add some C tests.
+c_test(test_char0_handling)
 c_test(test_bacio_c)
 c_test(test_byteswap)
 
