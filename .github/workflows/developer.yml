@@ -1,7 +1,7 @@
 # This is a GitHub actions workflow for the NCEPLIBS-bacio project.
 #
 # This workflow dows a developer build, with address santizer, test
-# coverage, and documentation build.
+# coverage.
 #
 # Ed Hartnett 1/19/23
 name: developer
@@ -18,6 +18,10 @@ on:
     - cron: '0 0 15 * *'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   developer:
     runs-on: ubuntu-latest
@@ -30,8 +34,7 @@ jobs:
     - name: install-dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install doxygen
-        python3 -m pip install gcovr
+        sudo apt-get install -y gcovr
 
     - name: checkout
       uses: actions/checkout@v4
@@ -43,15 +46,24 @@ jobs:
         cd bacio
         mkdir build 
         cd build
-        cmake -DENABLE_DOCS=ON -DCMAKE_Fortran_FLAGS="-g -fprofile-abs-path -fprofile-arcs -ftest-coverage -O0 -fsanitize=address -Wall -Werror" -DCMAKE_C_FLAGS="-g -fprofile-abs-path -fprofile-arcs -ftest-coverage -O0 -fsanitize=address -Wall -Werror" -DCMAKE_BUILD_TYPE=Debug -DBUILD_SHARED_LIBS=ON ..
+        cmake -DCMAKE_Fortran_FLAGS="-g -fprofile-abs-path -fprofile-arcs -ftest-coverage -O0 -fsanitize=address -Wall -Werror" -DCMAKE_C_FLAGS="-g -fprofile-abs-path -fprofile-arcs -ftest-coverage -O0 -fsanitize=address -Wall -Werror" -DCMAKE_BUILD_TYPE=Debug -DBUILD_SHARED_LIBS=ON ..
         make -j2 VERBOSE=1
 
     - name: test
       run: |
         set -e
         cd $GITHUB_WORKSPACE/bacio/build
-        ctest --output-on-failure --rerun-failed --verbose
+        ctest --output-on-failure --no-tests=error --verbose
         gcovr --root .. -v  --html-details --exclude ../tests --exclude CMakeFiles --print-summary -o test-coverage.html &> /dev/null
+        cd ..
+        gcovr --root . --xml-pretty --exclude tests --exclude build/CMakeFiles -o coverage.xml build
+
+    - name: Save coverage report
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: coverage-report
+        path: bacio/coverage.xml
+        if-no-files-found: error
 
     - name: upload-test-coverage
       uses: actions/upload-artifact@v4
@@ -60,9 +72,10 @@ jobs:
         path: |
           bacio/build/*.html
           bacio/build/*.css
-        
-    - uses: actions/upload-artifact@v4
-      with:
-        name: docs
-        path: |
-          bacio/build/docs/html
+
+  validate-coverage:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: developer
+    uses: NOAA-EMC/ci-validate-pr/.github/workflows/validate-coverage.yaml@develop
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
